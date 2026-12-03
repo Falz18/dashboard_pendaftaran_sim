@@ -42,6 +42,9 @@
           <button type="button" id="downloadCsvBtn" class="btn btn-outline">
             Download CSV (.csv)
           </button>
+          <button type="button" id="resetAllBtn" class="btn btn-danger-ghost">
+            Kosongkan Data
+          </button>
         </div>
       </div>
 
@@ -136,6 +139,7 @@
     const logoutBtn = document.getElementById('logoutBtn');
     const downloadExcelBtn = document.getElementById('downloadExcelBtn');
     const downloadCsvBtn = document.getElementById('downloadCsvBtn');
+    const resetAllBtn = document.getElementById('resetAllBtn');
     const tableBody = document.getElementById('tableBody');
     const apiErrorAlert = document.getElementById('apiErrorAlert');
     const apiErrorText = document.getElementById('apiErrorText');
@@ -190,7 +194,7 @@
       `;
 
       try {
-        const res = await fetch(url);
+        const res = await fetch(url, { cache: 'no-store' });
         if (res.status === 401) {
           window.location.href = '/login';
           return;
@@ -314,6 +318,31 @@
       window.location.href = qs
         ? `/api/pendaftar/export/csv?${qs}`
         : '/api/pendaftar/export/csv';
+    });
+
+    resetAllBtn.addEventListener('click', async () => {
+      if (!confirm('PERHATIAN: Semua data pendaftar akan dihapus permanen dan nomor urut kode kembali ke 0001. Lanjutkan?')) {
+        return;
+      }
+      resetAllBtn.disabled = true;
+      try {
+        const res = await fetch('/api/pendaftar', { method: 'DELETE' });
+        if (res.status === 401) {
+          window.location.href = '/login';
+          return;
+        }
+        if (res.ok) {
+          loadData();
+        } else {
+          apiErrorText.textContent = 'Gagal mengosongkan data pendaftar.';
+          apiErrorAlert.classList.add('show');
+        }
+      } catch (_err) {
+        apiErrorText.textContent = 'Terjadi kesalahan saat mengosongkan data.';
+        apiErrorAlert.classList.add('show');
+      } finally {
+        resetAllBtn.disabled = false;
+      }
     });
 
     let searchTimer;

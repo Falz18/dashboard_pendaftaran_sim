@@ -176,6 +176,16 @@ async function deletePendaftar(id) {
   return result.changes > 0;
 }
 
+async function resetPendaftar() {
+  await initDb();
+  await runQuery(`DELETE FROM pendaftar`);
+  try {
+    await runQuery(`DELETE FROM sqlite_sequence WHERE name = 'pendaftar'`);
+  } catch {
+    // Ignore if sqlite_sequence does not exist yet
+  }
+}
+
 async function getStats() {
   await initDb();
   const { rows } = await runQuery(`
@@ -195,5 +205,6 @@ module.exports = {
   createPendaftar,
   listPendaftar,
   deletePendaftar,
+  resetPendaftar,
   getStats,
 };

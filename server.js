@@ -6,6 +6,7 @@ const {
   createPendaftar,
   listPendaftar,
   deletePendaftar,
+  resetPendaftar,
   getStats,
 } = require('./db');
 
@@ -210,6 +211,16 @@ app.get('/api/pendaftar', requireAdminApi, async (req, res) => {
   } catch (err) {
     console.error('Error listing pendaftar:', err);
     return res.status(500).json({ message: 'Gagal memuat data pendaftar.' });
+  }
+});
+
+app.delete('/api/pendaftar', requireAdminApi, async (_req, res) => {
+  try {
+    await resetPendaftar();
+    return res.json({ message: 'Semua data pendaftar berhasil dikosongkan.' });
+  } catch (err) {
+    console.error('Error resetting pendaftar:', err);
+    return res.status(500).json({ message: 'Gagal mengosongkan data.' });
   }
 });
 
