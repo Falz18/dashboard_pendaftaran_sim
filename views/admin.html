@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard Admin | Pendaftaran SIM</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Lewati ke konten utama</a>
+
+  <header class="navbar">
+    <div class="navbar-inner">
+      <a href="/admin" class="brand">
+        <span class="brand-badge" aria-hidden="true">SIM</span>
+        <span>
+          Dashboard Admin SIM
+          <span class="brand-sub">Rekapitulasi Pendaftaran</span>
+        </span>
+      </a>
+      <nav class="nav-links" aria-label="Navigasi Admin">
+        <a href="/" class="nav-link">Form Pendaftaran</a>
+        <button type="button" id="logoutBtn" class="btn btn-nav-logout">
+          Logout
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content" class="main-content">
+    <div class="container-wide">
+      <div class="admin-header">
+        <div class="page-header" style="margin-bottom: 0;">
+          <h1>Data Pendaftar SIM</h1>
+          <p>Pantau daftar pemohon masuk dan unduh rekapitulasi dalam format Excel atau CSV.</p>
+        </div>
+
+        <div class="export-actions">
+          <button type="button" id="downloadExcelBtn" class="btn btn-success">
+            Download Excel (.xlsx)
+          </button>
+          <button type="button" id="downloadCsvBtn" class="btn btn-outline">
+            Download CSV (.csv)
+          </button>
+        </div>
+      </div>
+
+      <section class="stats-grid" aria-label="Ringkasan Jumlah Pendaftar">
+        <div class="stat-card stat-card-primary">
+          <div class="stat-label">Total Pendaftar</div>
+          <div class="stat-value" id="statTotal">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Buat Baru</div>
+          <div class="stat-value" id="statBuatBaru">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Perpanjang</div>
+          <div class="stat-value" id="statPerpanjang">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">SIM A</div>
+          <div class="stat-value" id="statSimA">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">SIM C</div>
+          <div class="stat-value" id="statSimC">0</div>
+        </div>
+      </section>
+
+      <section class="card" aria-label="Tabel Data Pendaftar">
+        <div id="apiErrorAlert" class="alert alert-error" role="alert" aria-live="polite">
+          <span id="apiErrorText">Gagal memuat data pendaftar.</span>
+          <button type="button" id="retryBtn" class="btn btn-outline" style="min-height: 36px; padding: 6px 12px;">
+            Coba Lagi
+          </button>
+        </div>
+
+        <div class="toolbar">
+          <input
+            type="search"
+            id="searchInput"
+            class="input-control search-input"
+            aria-label="Cari nama, NIK, nomor telepon, atau kode pendaftaran"
+            placeholder="Cari nama, NIK, no. telepon, atau kode..."
+          />
+          <select id="filterLayanan" class="input-control" aria-label="Filter jenis layanan">
+            <option value="">Semua Layanan</option>
+            <option value="Buat Baru">Buat Baru</option>
+            <option value="Perpanjang">Perpanjang</option>
+          </select>
+          <select id="filterSim" class="input-control" aria-label="Filter tipe SIM">
+            <option value="">Semua Tipe SIM</option>
+            <option value="SIM A">SIM A</option>
+            <option value="SIM C">SIM C</option>
+          </select>
+          <button type="button" id="refreshBtn" class="btn btn-outline">Refresh</button>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>No</th>
+                <th>Kode</th>
+                <th>Tanggal Daftar</th>
+                <th>Nama Lengkap</th>
+                <th>NIK</th>
+                <th>No. Telepon</th>
+                <th>Layanan</th>
+                <th>Tipe SIM</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="tableBody" aria-live="polite">
+              <tr>
+                <td colspan="9" class="state-cell">Memuat data pendaftar...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    Dashboard Admin Portal Pendaftaran SIM
+  </footer>
+
+  <script>
+    const searchInput = document.getElementById('searchInput');
+    const filterLayanan = document.getElementById('filterLayanan');
+    const filterSim = document.getElementById('filterSim');
+    const refreshBtn = document.getElementById('refreshBtn');
+    const retryBtn = document.getElementById('retryBtn');
+    const logoutBtn = document.getElementById('logoutBtn');
+    const downloadExcelBtn = document.getElementById('downloadExcelBtn');
+    const downloadCsvBtn = document.getElementById('downloadCsvBtn');
+    const tableBody = document.getElementById('tableBody');
+    const apiErrorAlert = document.getElementById('apiErrorAlert');
+    const apiErrorText = document.getElementById('apiErrorText');
+
+    const statTotal = document.getElementById('statTotal');
+    const statBuatBaru = document.getElementById('statBuatBaru');
+    const statPerpanjang = document.getElementById('statPerpanjang');
+    const statSimA = document.getElementById('statSimA');
+    const statSimC = document.getElementById('statSimC');
+
+    function escapeHtml(str) {
+      const div = document.createElement('div');
+      div.textContent = str ?? '';
+      return div.innerHTML;
+    }
+
+    function formatTanggal(iso) {
+      return new Intl.DateTimeFormat('id-ID', {
+        dateStyle: 'medium',
+        timeStyle: 'short',
+      }).format(new Date(iso));
+    }
+
+    function hasActiveFilters() {
+      return Boolean(searchInput.value.trim() || filterLayanan.value || filterSim.value);
+    }
+
+    function getQueryParams() {
+      const params = new URLSearchParams();
+      if (searchInput.value.trim()) params.set('search', searchInput.value.trim());
+      if (filterLayanan.value) params.set('jenis_layanan', filterLayanan.value);
+      if (filterSim.value) params.set('tipe_sim', filterSim.value);
+      return params.toString();
+    }
+
+    function resetFilters() {
+      searchInput.value = '';
+      filterLayanan.value = '';
+      filterSim.value = '';
+      loadData();
+    }
+
+    async function loadData() {
+      const qs = getQueryParams();
+      const url = qs ? `/api/pendaftar?${qs}` : '/api/pendaftar';
+
+      apiErrorAlert.classList.remove('show');
+      tableBody.innerHTML = `
+        <tr>
+          <td colspan="9" class="state-cell">Memuat data pendaftar...</td>
+        </tr>
+      `;
+
+      try {
+        const res = await fetch(url);
+        if (res.status === 401) {
+          window.location.href = '/login';
+          return;
+        }
+        if (!res.ok) {
+          throw new Error('Server mengembalikan respons error.');
+        }
+
+        const result = await res.json();
+        const rows = result.data || [];
+        const stats = result.stats || {};
+
+        statTotal.textContent = stats.total || 0;
+        statBuatBaru.textContent = stats.buat_baru || 0;
+        statPerpanjang.textContent = stats.perpanjang || 0;
+        statSimA.textContent = stats.sim_a || 0;
+        statSimC.textContent = stats.sim_c || 0;
+
+        if (rows.length === 0) {
+          if (hasActiveFilters()) {
+            tableBody.innerHTML = `
+              <tr>
+                <td colspan="9" class="state-cell">
+                  <p>Tidak ada data pendaftar yang cocok dengan pencarian atau filter saat ini.</p>
+                  <button type="button" class="btn btn-outline" onclick="resetFilters()">
+                    Reset Filter
+                  </button>
+                </td>
+              </tr>
+            `;
+          } else {
+            tableBody.innerHTML = `
+              <tr>
+                <td colspan="9" class="state-cell">
+                  <p>Belum ada data pendaftar yang masuk.</p>
+                </td>
+              </tr>
+            `;
+          }
+          return;
+        }
+
+        tableBody.innerHTML = rows
+          .map((row, idx) => {
+            const layananClass = row.jenis_layanan === 'Buat Baru' ? 'badge-green' : 'badge-amber';
+            const simClass = row.tipe_sim === 'SIM A' ? 'badge-blue' : 'badge-slate';
+            return `
+              <tr>
+                <td data-label="No">${idx + 1}</td>
+                <td data-label="Kode" class="mono">${escapeHtml(row.kode_pendaftaran)}</td>
+                <td data-label="Tanggal Daftar">${escapeHtml(formatTanggal(row.created_at))}</td>
+                <td data-label="Nama Lengkap"><strong>${escapeHtml(row.nama)}</strong></td>
+                <td data-label="NIK" class="mono">${escapeHtml(row.nik)}</td>
+                <td data-label="No. Telepon" class="mono">${escapeHtml(row.no_telp)}</td>
+                <td data-label="Layanan"><span class="badge ${layananClass}">${escapeHtml(row.jenis_layanan)}</span></td>
+                <td data-label="Tipe SIM"><span class="badge ${simClass}">${escapeHtml(row.tipe_sim)}</span></td>
+                <td data-label="Aksi">
+                  <button
+                    type="button"
+                    class="btn btn-danger-ghost"
+                    aria-label="Hapus pendaftar ${escapeHtml(row.nama)}"
+                    onclick="hapusData(${row.id}, '${escapeHtml(row.nama).replace(/'/g, "\\'")}')"
+                  >
+                    Hapus
+                  </button>
+                </td>
+              </tr>
+            `;
+          })
+          .join('');
+      } catch (_err) {
+        apiErrorText.textContent = 'Gagal memuat data pendaftar dari server.';
+        apiErrorAlert.classList.add('show');
+        tableBody.innerHTML = `
+          <tr>
+            <td colspan="9" class="state-cell">
+              <p>Terjadi gangguan saat mengambil data.</p>
+              <button type="button" class="btn btn-outline" onclick="loadData()">
+                Muat Ulang Data
+              </button>
+            </td>
+          </tr>
+        `;
+      }
+    }
+
+    async function hapusData(id, nama) {
+      if (!confirm(`Hapus data pendaftar atas nama "${nama}"?`)) return;
+      try {
+        const res = await fetch(`/api/pendaftar/${id}`, { method: 'DELETE' });
+        if (res.status === 401) {
+          window.location.href = '/login';
+          return;
+        }
+        if (res.ok) {
+          loadData();
+        } else {
+          apiErrorText.textContent = 'Gagal menghapus data pendaftar.';
+          apiErrorAlert.classList.add('show');
+        }
+      } catch (_err) {
+        apiErrorText.textContent = 'Terjadi kesalahan saat menghapus data.';
+        apiErrorAlert.classList.add('show');
+      }
+    }
+
+    logoutBtn.addEventListener('click', async () => {
+      await fetch('/api/logout', { method: 'POST' });
+      window.location.href = '/login';
+    });
+
+    downloadExcelBtn.addEventListener('click', () => {
+      const qs = getQueryParams();
+      window.location.href = qs
+        ? `/api/pendaftar/export/excel?${qs}`
+        : '/api/pendaftar/export/excel';
+    });
+
+    downloadCsvBtn.addEventListener('click', () => {
+      const qs = getQueryParams();
+      window.location.href = qs
+        ? `/api/pendaftar/export/csv?${qs}`
+        : '/api/pendaftar/export/csv';
+    });
+
+    let searchTimer;
+    searchInput.addEventListener('input', () => {
+      clearTimeout(searchTimer);
+      searchTimer = setTimeout(loadData, 250);
+    });
+    filterLayanan.addEventListener('change', loadData);
+    filterSim.addEventListener('change', loadData);
+    refreshBtn.addEventListener('click', loadData);
+    retryBtn.addEventListener('click', loadData);
+
+    loadData();
+  </script>
+</body>
+</html>

@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pendaftaran SIM Online</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Lewati ke konten utama</a>
+
+  <header class="navbar">
+    <div class="navbar-inner">
+      <a href="/" class="brand">
+        <span class="brand-badge" aria-hidden="true">SIM</span>
+        <span>
+          Portal Pendaftaran SIM
+          <span class="brand-sub">Layanan Pembuatan &amp; Perpanjangan</span>
+        </span>
+      </a>
+    </div>
+  </header>
+
+  <main id="main-content" class="main-content">
+    <div class="container">
+      <div class="page-header">
+        <h1>Formulir Pendaftaran Pembuatan &amp; Perpanjangan SIM</h1>
+        <p>Pilih jenis layanan, tipe SIM, lalu isi data diri sesuai KTP Anda.</p>
+      </div>
+
+      <div class="reg-grid">
+        <div class="card">
+          <div id="errorAlert" class="alert alert-error" role="alert" aria-live="polite"></div>
+
+          <form id="simForm" novalidate>
+            <fieldset class="form-step" style="border: none;">
+              <legend class="step-heading">
+                <span class="step-num" aria-hidden="true">01</span>
+                <span class="step-title">Pilih Jenis Layanan <span class="required">*</span></span>
+              </legend>
+              <div class="option-grid">
+                <label class="option-card">
+                  <input type="radio" name="jenis_layanan" value="Buat Baru" required />
+                  <span>
+                    <span class="option-title">Buat Baru</span>
+                    <span class="option-desc">Pengajuan pembuatan SIM baru</span>
+                  </span>
+                </label>
+                <label class="option-card">
+                  <input type="radio" name="jenis_layanan" value="Perpanjang" required />
+                  <span>
+                    <span class="option-title">Perpanjang</span>
+                    <span class="option-desc">Perpanjangan masa berlaku SIM</span>
+                  </span>
+                </label>
+              </div>
+              <span id="errLayanan" class="field-error">Pilih salah satu jenis layanan.</span>
+            </fieldset>
+
+            <fieldset class="form-step" style="border: none;">
+              <legend class="step-heading">
+                <span class="step-num" aria-hidden="true">02</span>
+                <span class="step-title">Pilih Tipe SIM <span class="required">*</span></span>
+              </legend>
+              <div class="option-grid">
+                <label class="option-card">
+                  <input type="radio" name="tipe_sim" value="SIM A" required />
+                  <span>
+                    <span class="option-title">SIM A</span>
+                    <span class="option-desc">Kendaraan roda 4 (mobil pribadi)</span>
+                  </span>
+                </label>
+                <label class="option-card">
+                  <input type="radio" name="tipe_sim" value="SIM C" required />
+                  <span>
+                    <span class="option-title">SIM C</span>
+                    <span class="option-desc">Kendaraan roda 2 (sepeda motor)</span>
+                  </span>
+                </label>
+              </div>
+              <span id="errSim" class="field-error">Pilih salah satu tipe SIM.</span>
+            </fieldset>
+
+            <div class="form-step">
+              <div class="step-heading">
+                <span class="step-num" aria-hidden="true">03</span>
+                <span class="step-title">Lengkapi Data Diri Pemohon</span>
+              </div>
+
+              <div class="input-group">
+                <label for="nama">Nama Lengkap <span class="required">*</span></label>
+                <input
+                  type="text"
+                  id="nama"
+                  name="nama"
+                  class="input-control"
+                  placeholder="Contoh: Budi Santoso"
+                  required
+                  autocomplete="name"
+                />
+                <span id="errNama" class="field-error">Nama lengkap minimal 2 karakter.</span>
+              </div>
+
+              <div class="input-group">
+                <label for="no_telp">Nomor Telepon / WhatsApp <span class="required">*</span></label>
+                <input
+                  type="tel"
+                  id="no_telp"
+                  name="no_telp"
+                  class="input-control"
+                  placeholder="Contoh: 081234567890"
+                  required
+                  autocomplete="tel"
+                />
+                <span class="input-hint">Masukkan 8 hingga 15 digit nomor aktif.</span>
+                <span id="errTelp" class="field-error">Nomor telepon harus berisi 8 hingga 15 digit angka.</span>
+              </div>
+
+              <div class="input-group">
+                <label for="nik">NIK (Nomor Induk Kependudukan) <span class="required">*</span></label>
+                <input
+                  type="text"
+                  id="nik"
+                  name="nik"
+                  class="input-control mono"
+                  placeholder="16 digit NIK sesuai KTP"
+                  maxlength="16"
+                  inputmode="numeric"
+                  required
+                />
+                <span class="input-hint">Harus terdiri dari tepat 16 digit angka sesuai KTP.</span>
+                <span id="errNik" class="field-error">NIK harus terdiri dari tepat 16 digit angka.</span>
+              </div>
+            </div>
+
+            <button type="submit" id="submitBtn" class="btn btn-primary btn-full">
+              Kirim Pendaftaran SIM
+            </button>
+          </form>
+
+          <div id="successBox" class="success-box" aria-live="polite">
+            <div class="success-badge">Pendaftaran Tercatat</div>
+            <h2>Pendaftaran Anda Berhasil Disimpan</h2>
+            <p style="color: var(--muted); margin-top: 6px;">
+              Simpan kode pendaftaran di bawah ini sebagai bukti pengajuan.
+            </p>
+
+            <div class="summary-table" id="summaryTable"></div>
+
+            <button type="button" id="resetBtn" class="btn btn-primary">
+              Daftar Pemohon Lain
+            </button>
+          </div>
+        </div>
+
+        <aside class="aside-card" aria-label="Informasi dan Ringkasan Pilihan">
+          <h2>Ketentuan Singkat</h2>
+          <ul class="aside-list">
+            <li>
+              <strong>Data Sesuai KTP</strong>
+              Pastikan nama lengkap dan 16 digit NIK sesuai dengan KTP elektronik yang berlaku.
+            </li>
+            <li>
+              <strong>Nomor Aktif</strong>
+              Gunakan nomor telepon atau WhatsApp yang aktif untuk keperluan konfirmasi.
+            </li>
+            <li>
+              <strong>Jenis Layanan</strong>
+              Pilih Buat Baru untuk pemohon pertama kali, atau Perpanjang untuk pembaruan masa berlaku.
+            </li>
+          </ul>
+
+          <div class="live-summary" aria-live="polite">
+            <div class="live-summary-title">Ringkasan Pilihan Anda</div>
+            <div class="live-summary-row">
+              <span>Layanan</span>
+              <strong id="previewLayanan">Belum dipilih</strong>
+            </div>
+            <div class="live-summary-row">
+              <span>Tipe SIM</span>
+              <strong id="previewSim">Belum dipilih</strong>
+            </div>
+            <div class="live-summary-row">
+              <span>Nama</span>
+              <strong id="previewNama">Belum diisi</strong>
+            </div>
+            <div class="live-summary-row">
+              <span>NIK</span>
+              <strong id="previewNik" class="mono">0 / 16 digit</strong>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    Portal Pendaftaran Pembuatan &amp; Perpanjangan SIM
+  </footer>
+
+  <script>
+    const form = document.getElementById('simForm');
+    const errorAlert = document.getElementById('errorAlert');
+    const submitBtn = document.getElementById('submitBtn');
+    const successBox = document.getElementById('successBox');
+    const summaryTable = document.getElementById('summaryTable');
+    const resetBtn = document.getElementById('resetBtn');
+
+    const namaInput = document.getElementById('nama');
+    const telpInput = document.getElementById('no_telp');
+    const nikInput = document.getElementById('nik');
+
+    const errLayanan = document.getElementById('errLayanan');
+    const errSim = document.getElementById('errSim');
+    const errNama = document.getElementById('errNama');
+    const errTelp = document.getElementById('errTelp');
+    const errNik = document.getElementById('errNik');
+
+    const previewLayanan = document.getElementById('previewLayanan');
+    const previewSim = document.getElementById('previewSim');
+    const previewNama = document.getElementById('previewNama');
+    const previewNik = document.getElementById('previewNik');
+
+    function updatePreview() {
+      const layanan = form.querySelector('input[name="jenis_layanan"]:checked');
+      const sim = form.querySelector('input[name="tipe_sim"]:checked');
+      previewLayanan.textContent = layanan ? layanan.value : 'Belum dipilih';
+      previewSim.textContent = sim ? sim.value : 'Belum dipilih';
+      previewNama.textContent = namaInput.value.trim() || 'Belum diisi';
+      const digits = nikInput.value.length;
+      previewNik.textContent = digits === 16 ? nikInput.value : `${digits} / 16 digit`;
+    }
+
+    form.addEventListener('change', updatePreview);
+    namaInput.addEventListener('input', () => {
+      updatePreview();
+      if (namaInput.value.trim().length >= 2) {
+        namaInput.removeAttribute('aria-invalid');
+        errNama.classList.remove('show');
+      }
+    });
+
+    telpInput.addEventListener('input', () => {
+      const clean = telpInput.value.replace(/[\s\-()]/g, '');
+      if (/^\+?\d{8,15}$/.test(clean)) {
+        telpInput.removeAttribute('aria-invalid');
+        errTelp.classList.remove('show');
+      }
+    });
+
+    nikInput.addEventListener('input', () => {
+      nikInput.value = nikInput.value.replace(/\D/g, '').slice(0, 16);
+      updatePreview();
+      if (/^\d{16}$/.test(nikInput.value)) {
+        nikInput.removeAttribute('aria-invalid');
+        errNik.classList.remove('show');
+      }
+    });
+
+    function clearErrors() {
+      errorAlert.textContent = '';
+      errorAlert.classList.remove('show');
+      [errLayanan, errSim, errNama, errTelp, errNik].forEach((el) => el.classList.remove('show'));
+      [namaInput, telpInput, nikInput].forEach((el) => el.removeAttribute('aria-invalid'));
+    }
+
+    function showBannerError(msg) {
+      errorAlert.textContent = msg;
+      errorAlert.classList.add('show');
+    }
+
+    function escapeHtml(str) {
+      const div = document.createElement('div');
+      div.textContent = str;
+      return div.innerHTML;
+    }
+
+    function validateClient(payload) {
+      let valid = true;
+      if (!payload.jenis_layanan) {
+        errLayanan.classList.add('show');
+        valid = false;
+      }
+      if (!payload.tipe_sim) {
+        errSim.classList.add('show');
+        valid = false;
+      }
+      if (payload.nama.length < 2) {
+        namaInput.setAttribute('aria-invalid', 'true');
+        errNama.classList.add('show');
+        valid = false;
+      }
+      const cleanPhone = payload.no_telp.replace(/[\s\-()]/g, '');
+      if (!/^\+?\d{8,15}$/.test(cleanPhone)) {
+        telpInput.setAttribute('aria-invalid', 'true');
+        errTelp.classList.add('show');
+        valid = false;
+      }
+      if (!/^\d{16}$/.test(payload.nik)) {
+        nikInput.setAttribute('aria-invalid', 'true');
+        errNik.classList.add('show');
+        valid = false;
+      }
+      return valid;
+    }
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      clearErrors();
+
+      const formData = new FormData(form);
+      const payload = {
+        jenis_layanan: formData.get('jenis_layanan') || '',
+        tipe_sim: formData.get('tipe_sim') || '',
+        nama: (formData.get('nama') || '').trim(),
+        no_telp: (formData.get('no_telp') || '').trim(),
+        nik: (formData.get('nik') || '').trim(),
+      };
+
+      if (!validateClient(payload)) {
+        showBannerError('Periksa kembali bagian yang bertanda merah sebelum mengirim.');
+        return;
+      }
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Menyimpan pendaftaran...';
+
+      try {
+        const res = await fetch('/api/pendaftar', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+
+        const result = await res.json();
+        if (!res.ok) {
+          showBannerError(result.message || 'Gagal mengirim pendaftaran.');
+          return;
+        }
+
+        const item = result.data;
+        summaryTable.innerHTML = `
+          <div class="summary-row"><span>Kode Pendaftaran</span><strong class="mono">${escapeHtml(item.kode_pendaftaran)}</strong></div>
+          <div class="summary-row"><span>Jenis Layanan</span><strong>${escapeHtml(item.jenis_layanan)}</strong></div>
+          <div class="summary-row"><span>Tipe SIM</span><strong>${escapeHtml(item.tipe_sim)}</strong></div>
+          <div class="summary-row"><span>Nama Lengkap</span><strong>${escapeHtml(item.nama)}</strong></div>
+          <div class="summary-row"><span>Nomor Telepon</span><strong class="mono">${escapeHtml(item.no_telp)}</strong></div>
+          <div class="summary-row"><span>NIK</span><strong class="mono">${escapeHtml(item.nik)}</strong></div>
+        `;
+
+        form.style.display = 'none';
+        successBox.classList.add('show');
+      } catch (_err) {
+        showBannerError('Tidak dapat terhubung ke server. Silakan coba lagi.');
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Kirim Pendaftaran SIM';
+      }
+    });
+
+    resetBtn.addEventListener('click', () => {
+      form.reset();
+      clearErrors();
+      updatePreview();
+      successBox.classList.remove('show');
+      form.style.display = 'block';
+    });
+  </script>
+</body>
+</html>

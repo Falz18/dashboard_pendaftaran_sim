@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login Admin | Portal Pendaftaran SIM</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Lewati ke konten utama</a>
+
+  <header class="navbar">
+    <div class="navbar-inner">
+      <a href="/" class="brand">
+        <span class="brand-badge" aria-hidden="true">SIM</span>
+        <span>
+          Portal Pendaftaran SIM
+          <span class="brand-sub">Akses Petugas Administrasi</span>
+        </span>
+      </a>
+    </div>
+  </header>
+
+  <main id="main-content" class="main-content">
+    <div class="container-narrow">
+      <div class="page-header" style="text-align: center;">
+        <h1>Login Admin</h1>
+        <p>Masuk untuk mengelola data pendaftar dan mengunduh rekapitulasi.</p>
+      </div>
+
+      <div class="card">
+        <div id="errorAlert" class="alert alert-error" role="alert" aria-live="polite"></div>
+
+        <form id="loginForm" novalidate>
+          <div class="input-group">
+            <label for="username">Username</label>
+            <input
+              type="text"
+              id="username"
+              name="username"
+              class="input-control"
+              placeholder="Masukkan username admin"
+              required
+              autocomplete="username"
+            />
+          </div>
+
+          <div class="input-group">
+            <label for="password">Password</label>
+            <input
+              type="password"
+              id="password"
+              name="password"
+              class="input-control"
+              placeholder="Masukkan password admin"
+              required
+              autocomplete="current-password"
+            />
+          </div>
+
+          <button type="submit" id="loginBtn" class="btn btn-primary btn-full" style="margin-top: 8px;">
+            Masuk ke Dashboard Admin
+          </button>
+        </form>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    Portal Pendaftaran Pembuatan &amp; Perpanjangan SIM
+  </footer>
+
+  <script>
+    const loginForm = document.getElementById('loginForm');
+    const errorAlert = document.getElementById('errorAlert');
+    const loginBtn = document.getElementById('loginBtn');
+    const usernameInput = document.getElementById('username');
+    const passwordInput = document.getElementById('password');
+
+    function showError(msg) {
+      errorAlert.textContent = msg;
+      errorAlert.classList.add('show');
+    }
+
+    loginForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      errorAlert.classList.remove('show');
+      usernameInput.removeAttribute('aria-invalid');
+      passwordInput.removeAttribute('aria-invalid');
+
+      const username = usernameInput.value.trim();
+      const password = passwordInput.value;
+
+      if (!username || !password) {
+        if (!username) usernameInput.setAttribute('aria-invalid', 'true');
+        if (!password) passwordInput.setAttribute('aria-invalid', 'true');
+        showError('Username dan password wajib diisi.');
+        return;
+      }
+
+      loginBtn.disabled = true;
+      loginBtn.textContent = 'Memeriksa kredensial...';
+
+      try {
+        const res = await fetch('/api/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username, password }),
+        });
+
+        const data = await res.json();
+        if (!res.ok) {
+          usernameInput.setAttribute('aria-invalid', 'true');
+          passwordInput.setAttribute('aria-invalid', 'true');
+          showError(data.message || 'Username atau password salah.');
+          return;
+        }
+
+        window.location.href = '/admin';
+      } catch (_err) {
+        showError('Tidak dapat terhubung ke server. Silakan coba lagi.');
+      } finally {
+        loginBtn.disabled = false;
+        loginBtn.textContent = 'Masuk ke Dashboard Admin';
+      }
+    });
+  </script>
+</body>
+</html>
