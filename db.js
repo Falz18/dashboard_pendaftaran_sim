@@ -51,7 +51,8 @@ async function runQuery(sql, args = []) {
   }
 
   const stmt = client.prepare(sql);
-  if (sql.trimStart().toUpperCase().startsWith('SELECT')) {
+  const upper = sql.trimStart().toUpperCase();
+  if (upper.startsWith('SELECT') || upper.startsWith('PRAGMA')) {
     return { rows: stmt.all(...args), lastInsertRowid: null, changes: 0 };
   }
   const result = stmt.run(...args);
@@ -62,20 +63,49 @@ async function runQuery(sql, args = []) {
   };
 }
 
-function initDb() {
-  if (!initPromise) {
-    initPromise = execSql(`
-      CREATE TABLE IF NOT EXISTS pendaftar (
+async function migrateIfNeeded() {
+  const { rows: cols } = await runQuery(`PRAGMA table_info(pendaftar)`);
+  const colNames = new Set(cols.map((c) => c.name));
+
+  if (colNames.has('nik') && !colNames.has('ruangan')) {
+    await execSql(`
+      CREATE TABLE pendaftar_new (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         kode_pendaftaran TEXT UNIQUE NOT NULL,
         jenis_layanan TEXT NOT NULL CHECK (jenis_layanan IN ('Buat Baru', 'Perpanjang')),
         tipe_sim TEXT NOT NULL CHECK (tipe_sim IN ('SIM A', 'SIM C')),
         nama TEXT NOT NULL,
         no_telp TEXT NOT NULL,
-        nik TEXT NOT NULL,
+        ruangan TEXT DEFAULT '',
         created_at TEXT NOT NULL
       );
-    `).catch((err) => {
+    `);
+    await execSql(`
+      INSERT INTO pendaftar_new (id, kode_pendaftaran, jenis_layanan, tipe_sim, nama, no_telp, ruangan, created_at)
+      SELECT id, kode_pendaftaran, jenis_layanan, tipe_sim, nama, no_telp, '', created_at FROM pendaftar;
+    `);
+    await execSql(`DROP TABLE pendaftar;`);
+    await execSql(`ALTER TABLE pendaftar_new RENAME TO pendaftar;`);
+  }
+}
+
+function initDb() {
+  if (!initPromise) {
+    initPromise = (async () => {
+      await execSql(`
+        CREATE TABLE IF NOT EXISTS pendaftar (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          kode_pendaftaran TEXT UNIQUE NOT NULL,
+          jenis_layanan TEXT NOT NULL CHECK (jenis_layanan IN ('Buat Baru', 'Perpanjang')),
+          tipe_sim TEXT NOT NULL CHECK (tipe_sim IN ('SIM A', 'SIM C')),
+          nama TEXT NOT NULL,
+          no_telp TEXT NOT NULL,
+          ruangan TEXT DEFAULT '',
+          created_at TEXT NOT NULL
+        );
+      `);
+      await migrateIfNeeded();
+    })().catch((err) => {
       initPromise = null;
       throw err;
     });
@@ -92,15 +122,15 @@ function generateKode(id) {
   return `SIM-${y}${m}${d}-${seq}`;
 }
 
-async function createPendaftar({ jenis_layanan, tipe_sim, nama, no_telp, nik }) {
+async function createPendaftar({ jenis_layanan, tipe_sim, nama, no_telp, ruangan = '' }) {
   await initDb();
   const createdAt = new Date().toISOString();
   const tempCode = `TEMP-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
 
   const result = await runQuery(
-    `INSERT INTO pendaftar (kode_pendaftaran, jenis_layanan, tipe_sim, nama, no_telp, nik, created_at)
+    `INSERT INTO pendaftar (kode_pendaftaran, jenis_layanan, tipe_sim, nama, no_telp, ruangan, created_at)
      VALUES (?, ?, ?, ?, ?, ?, ?)`,
-    [tempCode, jenis_layanan, tipe_sim, nama, no_telp, nik, createdAt]
+    [tempCode, jenis_layanan, tipe_sim, nama, no_telp, ruangan, createdAt]
   );
 
   const id = result.lastInsertRowid;
@@ -128,7 +158,7 @@ async function listPendaftar({ search = '', jenis_layanan = '', tipe_sim = '' } 
   }
 
   if (search) {
-    conditions.push('(nama LIKE ? OR nik LIKE ? OR no_telp LIKE ? OR kode_pendaftaran LIKE ?)');
+    conditions.push('(nama LIKE ? OR ruangan LIKE ? OR no_telp LIKE ? OR kode_pendaftaran LIKE ?)');
     const pattern = `%${search}%`;
     params.push(pattern, pattern, pattern, pattern);
   }

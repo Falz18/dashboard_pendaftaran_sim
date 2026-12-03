@@ -25,7 +25,7 @@
     <div class="container">
       <div class="page-header">
         <h1>Formulir Pendaftaran Pembuatan &amp; Perpanjangan SIM</h1>
-        <p>Pilih jenis layanan, tipe SIM, lalu isi data diri sesuai KTP Anda.</p>
+        <p>Pilih jenis layanan, tipe SIM, lalu isi data diri Anda dengan benar.</p>
       </div>
 
       <div class="reg-grid">
@@ -117,19 +117,15 @@
               </div>
 
               <div class="input-group">
-                <label for="nik">NIK (Nomor Induk Kependudukan) <span class="required">*</span></label>
+                <label for="ruangan">Nama Ruangan <span style="color: var(--muted); font-weight: 400;">(Opsional)</span></label>
                 <input
                   type="text"
-                  id="nik"
-                  name="nik"
-                  class="input-control mono"
-                  placeholder="16 digit NIK sesuai KTP"
-                  maxlength="16"
-                  inputmode="numeric"
-                  required
+                  id="ruangan"
+                  name="ruangan"
+                  class="input-control"
+                  placeholder="Contoh: Ruang Melati / Poli Umum (boleh dikosongkan)"
                 />
-                <span class="input-hint">Harus terdiri dari tepat 16 digit angka sesuai KTP.</span>
-                <span id="errNik" class="field-error">NIK harus terdiri dari tepat 16 digit angka.</span>
+                <span class="input-hint">Boleh dikosongkan jika tidak diperlukan.</span>
               </div>
             </div>
 
@@ -157,16 +153,16 @@
           <h2>Ketentuan Singkat</h2>
           <ul class="aside-list">
             <li>
-              <strong>Data Sesuai KTP</strong>
-              Pastikan nama lengkap dan 16 digit NIK sesuai dengan KTP elektronik yang berlaku.
+              <strong>Data Pemohon</strong>
+              Pastikan nama lengkap dan nomor telepon diisi dengan benar.
             </li>
             <li>
               <strong>Nomor Aktif</strong>
               Gunakan nomor telepon atau WhatsApp yang aktif untuk keperluan konfirmasi.
             </li>
             <li>
-              <strong>Jenis Layanan</strong>
-              Pilih Buat Baru untuk pemohon pertama kali, atau Perpanjang untuk pembaruan masa berlaku.
+              <strong>Nama Ruangan (Opsional)</strong>
+              Isi nama ruangan jika ada, atau kosongkan bila tidak diperlukan.
             </li>
           </ul>
 
@@ -185,8 +181,8 @@
               <strong id="previewNama">Belum diisi</strong>
             </div>
             <div class="live-summary-row">
-              <span>NIK</span>
-              <strong id="previewNik" class="mono">0 / 16 digit</strong>
+              <span>Nama Ruangan</span>
+              <strong id="previewRuangan">Opsional / kosong</strong>
             </div>
           </div>
         </aside>
@@ -208,18 +204,17 @@
 
     const namaInput = document.getElementById('nama');
     const telpInput = document.getElementById('no_telp');
-    const nikInput = document.getElementById('nik');
+    const ruanganInput = document.getElementById('ruangan');
 
     const errLayanan = document.getElementById('errLayanan');
     const errSim = document.getElementById('errSim');
     const errNama = document.getElementById('errNama');
     const errTelp = document.getElementById('errTelp');
-    const errNik = document.getElementById('errNik');
 
     const previewLayanan = document.getElementById('previewLayanan');
     const previewSim = document.getElementById('previewSim');
     const previewNama = document.getElementById('previewNama');
-    const previewNik = document.getElementById('previewNik');
+    const previewRuangan = document.getElementById('previewRuangan');
 
     function updatePreview() {
       const layanan = form.querySelector('input[name="jenis_layanan"]:checked');
@@ -227,8 +222,7 @@
       previewLayanan.textContent = layanan ? layanan.value : 'Belum dipilih';
       previewSim.textContent = sim ? sim.value : 'Belum dipilih';
       previewNama.textContent = namaInput.value.trim() || 'Belum diisi';
-      const digits = nikInput.value.length;
-      previewNik.textContent = digits === 16 ? nikInput.value : `${digits} / 16 digit`;
+      previewRuangan.textContent = ruanganInput.value.trim() || 'Opsional / kosong';
     }
 
     form.addEventListener('change', updatePreview);
@@ -248,20 +242,13 @@
       }
     });
 
-    nikInput.addEventListener('input', () => {
-      nikInput.value = nikInput.value.replace(/\D/g, '').slice(0, 16);
-      updatePreview();
-      if (/^\d{16}$/.test(nikInput.value)) {
-        nikInput.removeAttribute('aria-invalid');
-        errNik.classList.remove('show');
-      }
-    });
+    ruanganInput.addEventListener('input', updatePreview);
 
     function clearErrors() {
       errorAlert.textContent = '';
       errorAlert.classList.remove('show');
-      [errLayanan, errSim, errNama, errTelp, errNik].forEach((el) => el.classList.remove('show'));
-      [namaInput, telpInput, nikInput].forEach((el) => el.removeAttribute('aria-invalid'));
+      [errLayanan, errSim, errNama, errTelp].forEach((el) => el.classList.remove('show'));
+      [namaInput, telpInput].forEach((el) => el.removeAttribute('aria-invalid'));
     }
 
     function showBannerError(msg) {
@@ -296,11 +283,6 @@
         errTelp.classList.add('show');
         valid = false;
       }
-      if (!/^\d{16}$/.test(payload.nik)) {
-        nikInput.setAttribute('aria-invalid', 'true');
-        errNik.classList.add('show');
-        valid = false;
-      }
       return valid;
     }
 
@@ -314,7 +296,7 @@
         tipe_sim: formData.get('tipe_sim') || '',
         nama: (formData.get('nama') || '').trim(),
         no_telp: (formData.get('no_telp') || '').trim(),
-        nik: (formData.get('nik') || '').trim(),
+        ruangan: (formData.get('ruangan') || '').trim(),
       };
 
       if (!validateClient(payload)) {
@@ -345,7 +327,7 @@
           <div class="summary-row"><span>Tipe SIM</span><strong>${escapeHtml(item.tipe_sim)}</strong></div>
           <div class="summary-row"><span>Nama Lengkap</span><strong>${escapeHtml(item.nama)}</strong></div>
           <div class="summary-row"><span>Nomor Telepon</span><strong class="mono">${escapeHtml(item.no_telp)}</strong></div>
-          <div class="summary-row"><span>NIK</span><strong class="mono">${escapeHtml(item.nik)}</strong></div>
+          <div class="summary-row"><span>Nama Ruangan</span><strong>${escapeHtml(item.ruangan || '-')}</strong></div>
         `;
 
         form.style.display = 'none';

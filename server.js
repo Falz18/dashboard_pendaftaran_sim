@@ -114,7 +114,7 @@ function validatePayload(body) {
   const tipe_sim = String(body.tipe_sim || '').trim();
   const nama = String(body.nama || '').trim();
   const no_telp = String(body.no_telp || '').trim();
-  const nik = String(body.nik || '').trim();
+  const ruangan = String(body.ruangan || '').trim();
 
   if (!VALID_LAYANAN.has(jenis_layanan)) {
     errors.push('Jenis layanan harus dipilih (Buat Baru atau Perpanjang).');
@@ -129,9 +129,6 @@ function validatePayload(body) {
   if (!/^\+?\d{8,15}$/.test(cleanPhone)) {
     errors.push('Nomor telepon harus berupa 8–15 digit angka.');
   }
-  if (!/^\d{16}$/.test(nik)) {
-    errors.push('NIK harus terdiri dari tepat 16 digit angka.');
-  }
 
   return {
     errors,
@@ -140,7 +137,7 @@ function validatePayload(body) {
       tipe_sim,
       nama,
       no_telp: cleanPhone,
-      nik,
+      ruangan,
     },
   };
 }
@@ -250,7 +247,7 @@ app.get('/api/pendaftar/export/excel', requireAdminApi, async (req, res) => {
       { header: 'Kode Pendaftaran', key: 'kode_pendaftaran', width: 20 },
       { header: 'Tanggal Daftar', key: 'tanggal_daftar', width: 22 },
       { header: 'Nama Lengkap', key: 'nama', width: 28 },
-      { header: 'NIK', key: 'nik', width: 20 },
+      { header: 'Nama Ruangan', key: 'ruangan', width: 22 },
       { header: 'Nomor Telepon', key: 'no_telp', width: 18 },
       { header: 'Jenis Layanan', key: 'jenis_layanan', width: 16 },
       { header: 'Tipe SIM', key: 'tipe_sim', width: 12 },
@@ -272,13 +269,12 @@ app.get('/api/pendaftar/export/excel', requireAdminApi, async (req, res) => {
         kode_pendaftaran: row.kode_pendaftaran,
         tanggal_daftar: formatTanggal(row.created_at),
         nama: row.nama,
-        nik: String(row.nik),
+        ruangan: row.ruangan || '-',
         no_telp: String(row.no_telp),
         jenis_layanan: row.jenis_layanan,
         tipe_sim: row.tipe_sim,
       });
 
-      addedRow.getCell('nik').numFmt = '@';
       addedRow.getCell('no_telp').numFmt = '@';
       addedRow.getCell('no').alignment = { horizontal: 'center' };
       addedRow.getCell('tipe_sim').alignment = { horizontal: 'center' };
@@ -314,7 +310,7 @@ app.get('/api/pendaftar/export/csv', requireAdminApi, async (req, res) => {
       'Kode Pendaftaran',
       'Tanggal Daftar',
       'Nama Lengkap',
-      'NIK',
+      'Nama Ruangan',
       'Nomor Telepon',
       'Jenis Layanan',
       'Tipe SIM',
@@ -328,7 +324,7 @@ app.get('/api/pendaftar/export/csv', requireAdminApi, async (req, res) => {
           row.kode_pendaftaran,
           formatTanggal(row.created_at),
           row.nama,
-          `'${row.nik}`,
+          row.ruangan || '-',
           `'${row.no_telp}`,
           row.jenis_layanan,
           row.tipe_sim,

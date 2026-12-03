@@ -81,8 +81,8 @@
             type="search"
             id="searchInput"
             class="input-control search-input"
-            aria-label="Cari nama, NIK, nomor telepon, atau kode pendaftaran"
-            placeholder="Cari nama, NIK, no. telepon, atau kode..."
+            aria-label="Cari nama, ruangan, nomor telepon, atau kode pendaftaran"
+            placeholder="Cari nama, ruangan, no. telepon, atau kode..."
           />
           <select id="filterLayanan" class="input-control" aria-label="Filter jenis layanan">
             <option value="">Semua Layanan</option>
@@ -105,7 +105,7 @@
                 <th>Kode</th>
                 <th>Tanggal Daftar</th>
                 <th>Nama Lengkap</th>
-                <th>NIK</th>
+                <th>Nama Ruangan</th>
                 <th>No. Telepon</th>
                 <th>Layanan</th>
                 <th>Tipe SIM</th>
@@ -243,7 +243,7 @@
                 <td data-label="Kode" class="mono">${escapeHtml(row.kode_pendaftaran)}</td>
                 <td data-label="Tanggal Daftar">${escapeHtml(formatTanggal(row.created_at))}</td>
                 <td data-label="Nama Lengkap"><strong>${escapeHtml(row.nama)}</strong></td>
-                <td data-label="NIK" class="mono">${escapeHtml(row.nik)}</td>
+                <td data-label="Nama Ruangan">${escapeHtml(row.ruangan || '-')}</td>
                 <td data-label="No. Telepon" class="mono">${escapeHtml(row.no_telp)}</td>
                 <td data-label="Layanan"><span class="badge ${layananClass}">${escapeHtml(row.jenis_layanan)}</span></td>
                 <td data-label="Tipe SIM"><span class="badge ${simClass}">${escapeHtml(row.tipe_sim)}</span></td>
